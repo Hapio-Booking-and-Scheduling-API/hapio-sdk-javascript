@@ -2,14 +2,14 @@
 
 The Hapio SDK for JavaScript lets you call the [Hapio API](https://hapio.io/api/) for bookings and scheduling from Node.js, browsers, and other JavaScript runtimes.
 
-It is a thin, typed client generated from Hapio’s OpenAPI specification. You get one method per API operation — for example `getBookings()`, `postBooking()`, and `getServiceBookableSlots()`.
+It is a thin, typed client generated from version 1.7 of Hapio’s OpenAPI specification. You get one method per API operation — for example `getBookings()`, `postBooking()`, and `getServiceBookableSlots()`.
 
 ## Requirements
 
 - **Node.js 20.19+ or 22.12+** for server-side usage (built-in `fetch`)
 - Any environment with `fetch` and ES modules (including modern browsers with a bundler)
 
-The package is an ES module, so use `import`. In a CommonJS project, `require('hapio-sdk')` also works on the supported Node.js versions. On older versions it fails with `ERR_REQUIRE_ESM`, so use `await import('hapio-sdk')` there.
+The package is an ES module, so use `import`. In a CommonJS project, `require('@hapio/hapio-sdk')` also works on the supported Node.js versions. On older versions it fails with `ERR_REQUIRE_ESM`, so use `await import('@hapio/hapio-sdk')` there.
 
 ## Getting started
 
@@ -20,7 +20,7 @@ Create a project and API token in the [Hapio portal](https://hapio.app). The tok
 ### 2. Install
 
 ```bash
-npm install hapio-sdk
+npm install @hapio/hapio-sdk
 ```
 
 The published package ships only the runtime client in `src/`. It does not include the OpenAPI spec.
@@ -28,29 +28,17 @@ The published package ships only the runtime client in `src/`. It does not inclu
 ### 3. Create a client
 
 ```js
-import { createHapioClient } from 'hapio-sdk';
+import { createHapioClient } from '@hapio/hapio-sdk';
 
 const hapio = createHapioClient({
-    token: process.env.HAPIO_TOKEN,
+  token: process.env.HAPIO_TOKEN,
 });
 
 const project = await hapio.getYourProject();
 const bookings = await hapio.getBookings({
-    query: { page: 1, per_page: 10 },
+  query: { page: 1, per_page: 10 },
 });
 ```
-
-## Scope
-
-This SDK covers the **project API** — the endpoints available with a project API token:
-
-- bookings and booking groups
-- services, resources, and locations
-- schedules, bookable slots, and related operations
-
-It currently exposes **60 operations** from OpenAPI spec v1.7.
-
-Admin endpoints (project management, API tokens, webhooks, API request logs) are **not** included.
 
 ## TypeScript
 
@@ -66,21 +54,10 @@ No `@types` package is required.
 
 ```js
 const hapio = createHapioClient({
-    token: 'your-api-token',
-    baseUrl: 'https://eu-central-1.hapio.net/v1', // optional, this is the default
-    headers: { 'X-Custom-Header': 'value' }, // optional default headers
-    fetch, // optional fetch implementation
-});
-```
-
-### Local API
-
-When running Hapio locally:
-
-```js
-const hapio = createHapioClient({
-    token: process.env.HAPIO_TOKEN,
-    baseUrl: 'http://localhost:8080/v1',
+  token: 'your-api-token',
+  baseUrl: 'https://eu-central-1.hapio.net/v1', // optional, this is the default
+  headers: { 'X-Custom-Header': 'value' }, // optional default headers
+  fetch, // optional fetch implementation
 });
 ```
 
@@ -103,30 +80,30 @@ Each method accepts one optional argument object:
 ```js
 // GET /bookings/{booking}
 const booking = await hapio.getBooking({
-    path: { booking: '41bf45bd-67eb-4b30-af4c-a96197fde8e3' },
+  path: { booking: '41bf45bd-67eb-4b30-af4c-a96197fde8e3' },
 });
 
 // POST /bookings
 const created = await hapio.postBooking({
-    body: {
-        service_id: '…',
-        location_id: '…',
-        resource_id: '…', // optional — Hapio can select a resource automatically
-        starts_at: '2026-02-01T10:00:00+00:00',
-        ends_at: '2026-02-01T10:30:00+00:00',
-        is_temporary: false,
-        metadata: { source: 'my-app' },
-    },
+  body: {
+    service_id: '3c0f7d52-8a4e-4b1f-9d6a-2e5b8c1f7a90',
+    location_id: 'a7e2c4b9-1f3d-4e8a-b6c5-9d0f2a8e3b71',
+    resource_id: '5b9d1e63-c2a8-4f7b-8e04-6a3c9f1d2b58', // optional — Hapio can select a resource automatically
+    starts_at: '2026-02-01T10:00:00+00:00',
+    ends_at: '2026-02-01T10:30:00+00:00',
+    is_temporary: false,
+    metadata: { source: 'my-app' },
+  },
 });
 
 // GET /services/{service}/bookable-slots
 const slots = await hapio.getServiceBookableSlots({
-    path: { service: '…' },
-    query: {
-        location: '…',
-        from: '2026-02-01T00:00:00+00:00',
-        to: '2026-02-07T00:00:00+00:00',
-    },
+  path: { service: '3c0f7d52-8a4e-4b1f-9d6a-2e5b8c1f7a90' },
+  query: {
+    location: 'a7e2c4b9-1f3d-4e8a-b6c5-9d0f2a8e3b71',
+    from: '2026-02-01T00:00:00+00:00',
+    to: '2026-02-07T00:00:00+00:00',
+  },
 });
 ```
 
@@ -138,7 +115,7 @@ Some list endpoints use enum filters instead of booleans. For example, `canceled
 
 ```js
 const canceled = await hapio.getBookings({
-    query: { page: 1, per_page: 50, canceled: 'only' },
+  query: { page: 1, per_page: 50, canceled: 'only' },
 });
 ```
 
@@ -146,10 +123,10 @@ Bracket-style query keys are passed as plain object keys:
 
 ```js
 const bookings = await hapio.getBookings({
-    query: {
-        'starts_at[gte]': '2026-02-01T00:00:00+00:00',
-        'starts_at[lte]': '2026-03-01T00:00:00+00:00',
-    },
+  query: {
+    'starts_at[gte]': '2026-02-01T00:00:00+00:00',
+    'starts_at[lte]': '2026-03-01T00:00:00+00:00',
+  },
 });
 ```
 
@@ -157,7 +134,7 @@ Sort with `<property>.asc` or `<property>.desc`, and combine sorts with commas:
 
 ```js
 const latest = await hapio.getBookings({
-    query: { sort: 'starts_at.desc,created_at.asc' },
+  query: { sort: 'starts_at.desc,created_at.asc' },
 });
 ```
 
@@ -167,9 +144,9 @@ const latest = await hapio.getBookings({
 
 ```js
 for await (const booking of hapio.paginate('getBookings', {
-    query: { canceled: 'exclude', 'starts_at[gte]': '2026-02-01T00:00:00+00:00' },
+  query: { canceled: 'exclude', 'starts_at[gte]': '2026-02-01T00:00:00+00:00' },
 })) {
-    console.log(booking.id);
+  console.log(booking.id);
 }
 ```
 
@@ -205,19 +182,19 @@ The client also exposes:
 Non-2xx responses throw `HapioError` with the HTTP status, parsed response body, and response headers. The error message includes the API's own message when there is one, for example `Hapio API error (404): The booking was not found.`
 
 ```js
-import { createHapioClient, HapioError } from 'hapio-sdk';
+import { createHapioClient, HapioError } from '@hapio/hapio-sdk';
 
 const hapio = createHapioClient({ token: process.env.HAPIO_TOKEN });
 
 try {
-    await hapio.getBooking({ path: { booking: '…' } });
+  await hapio.getBooking({ path: { booking: '41bf45bd-67eb-4b30-af4c-a96197fde8e3' } });
 } catch (err) {
-    if (err instanceof HapioError) {
-        console.error(err.status);
-        console.dir(err.data);
-    } else {
-        throw err; // network errors, missing path params, etc.
-    }
+  if (err instanceof HapioError) {
+    console.error(err.status);
+    console.dir(err.data);
+  } else {
+    throw err; // network errors, missing path params, etc.
+  }
 }
 ```
 
@@ -233,8 +210,8 @@ Retrying is off by default. Turn it on with the `retry` option and the client wa
 
 ```js
 const hapio = createHapioClient({
-    token: process.env.HAPIO_TOKEN,
-    retry: true, // or { attempts: 3, baseDelayMs: 1000, maxDelayMs: 60000 }
+  token: process.env.HAPIO_TOKEN,
+  retry: true, // or { attempts: 3, baseDelayMs: 1000, maxDelayMs: 60000 }
 });
 ```
 
@@ -248,11 +225,11 @@ const hapio = createHapioClient({
 
 ```js
 try {
-    await hapio.getBookings();
+  await hapio.getBookings();
 } catch (err) {
-    if (err instanceof HapioError && err.status === 429) {
-        console.log(err.headers['retry-after'], err.headers['x-ratelimit-remaining']);
-    }
+  if (err instanceof HapioError && err.status === 429) {
+    console.log(err.headers['retry-after'], err.headers['x-ratelimit-remaining']);
+  }
 }
 ```
 
@@ -273,12 +250,12 @@ The API expects ISO 8601 timestamps in the form `2026-02-01T10:00:00+00:00`. It 
 `Date` objects you pass in `query` or `body` are formatted for you, in UTC without milliseconds. Strings are sent exactly as you give them. `metadata` and `protected_metadata` are free-form, so a `Date` inside them is left to `JSON.stringify` and sent as a normal ISO string (`2026-02-01T10:00:00.000Z`). You can also format a date yourself:
 
 ```js
-import { formatTimestamp } from 'hapio-sdk';
+import { formatTimestamp } from '@hapio/hapio-sdk';
 
 formatTimestamp(new Date('2026-02-01T10:00:00.789Z')); // '2026-02-01T10:00:00+00:00'
 
 const bookings = await hapio.getBookings({
-    query: { 'starts_at[gte]': formatTimestamp(new Date()) },
+  query: { 'starts_at[gte]': formatTimestamp(new Date()) },
 });
 ```
 
@@ -292,32 +269,21 @@ In TypeScript, request timestamps (query parameters such as `from`, `to` and `st
 - [Source repository](https://github.com/Hapio-Booking-and-Scheduling-API/hapio-sdk-javascript)
 - [Issues](https://github.com/Hapio-Booking-and-Scheduling-API/hapio-sdk-javascript/issues)
 
-## Development
+## Contributing
 
-This repository contains the hand-written client (`src/lib/`) and committed generated output (`src/generated/`).
+Contributions are welcome. To propose a change:
 
-The OpenAPI spec is a **maintainer-only** build input and is not published to npm. To regenerate the client when the API changes:
-
-1. Get `Hapio-API.v1.yaml` from the API maintainers and place it in the repository root (it is git-ignored), in a parent directory, or point to it with `HAPIO_SPEC=/path/to/Hapio-API.v1.yaml`
-2. Regenerate, test, and commit the updated files
-3. Bump the package version and publish
+1. Fork the repository on GitHub and clone your fork
+2. Create a branch for your change
+3. Make your change and run the tests:
 
 ```bash
 npm install
-npm run generate
 npm test
 npm run test:types
 npm run check
 ```
 
-### Live test
+4. Push the branch to your fork and open a pull request against `main` in this repository
 
-`npm run test:live` runs every operation against the real API, creating and deleting its own data. It is not part of `npm test` or CI. It needs a token for a **dedicated, empty test project**, and it refuses to run if the project already contains locations, resources, services, bookings or booking groups:
-
-```bash
-HAPIO_TOKEN=<token of an empty test project> npm run test:live
-```
-
-It makes more requests than the API allows per minute, so it relies on the `retry` option and can take a minute or more. It fails if a new operation is added to the spec without a step that exercises it. One step sends parallel requests for the same slot, and prints a warning (without failing) if the API accepts more than one of them.
-
-`npm publish` runs `prepublishOnly` (tests, type tests and `npm run check`) and `prepack`. It does not regenerate from the spec.
+The client code lives in `src/lib/`. The files in `src/generated/` are generated from the OpenAPI specification, so don't edit them by hand. If something in them is wrong, open an [issue](https://github.com/Hapio-Booking-and-Scheduling-API/hapio-sdk-javascript/issues) instead.
