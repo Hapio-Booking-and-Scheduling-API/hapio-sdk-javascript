@@ -374,12 +374,22 @@ function withBracketFilterKeys(dts) {
 removeDefaultsFromRequestOnlySchemas(spec);
 const openapiAst = await openapiTS(spec);
 
+/**
+ * openapi-typescript indents with 4 spaces, the rest of the repository with 2. Halve each leading
+ * run of 4-space steps; the single space before `*` in JSDoc lines is kept.
+ *
+ * @param {string} dts
+ */
+function withTwoSpaceIndent(dts) {
+  return dts.replace(/^((?: {4})+)/gm, (indent) => " ".repeat(indent.length / 2));
+}
+
 // The spec declares `metadata` and `protected_metadata` as a free-form `type: object`, which
 // openapi-typescript emits as `Record<string, never>` (no keys allowed). The API accepts any JSON
 // object there. Only those two properties are rewritten, not other empty-object types.
 const openapiTypes =
   opsDtsHeader +
-  withBracketFilterKeys(astToString(openapiAst)).replace(
+  withTwoSpaceIndent(withBracketFilterKeys(astToString(openapiAst))).replace(
     /\b((?:protected_)?metadata\??: )Record<string, never>/g,
     "$1Record<string, unknown>",
   );

@@ -32,7 +32,7 @@ for (const id of typed.keys()) if (!operations[id]) problems.push(`operations.d.
 // openapi.d.ts: `interface operations { id: {` and `get: operations["id"];` under the right path
 const openapi = await read("src/generated/openapi.d.ts");
 const operationsBlock = openapi.slice(openapi.indexOf("export interface operations {"));
-const documented = new Set([...operationsBlock.matchAll(/^    ([A-Za-z0-9_]+): \{$/gm)].map((m) => m[1]));
+const documented = new Set([...operationsBlock.matchAll(/^  ([A-Za-z0-9_]+): \{$/gm)].map((m) => m[1]));
 for (const id of ids) {
   if (!documented.has(id)) problems.push(`openapi.d.ts has no operation "${id}"`);
   const method = operations[id].method.toLowerCase();
