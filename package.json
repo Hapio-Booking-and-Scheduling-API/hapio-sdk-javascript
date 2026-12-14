@@ -1,5 +1,5 @@
 {
-  "name": "hapio-sdk",
+  "name": "@hapio/hapio-sdk",
   "version": "0.1.0",
   "description": "JavaScript SDK for Hapio.",
   "license": "MIT",
@@ -36,6 +36,9 @@
   "files": [
     "src/"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "generate": "node scripts/generate-operations.mjs",
     "check": "node scripts/check-generated.mjs",
